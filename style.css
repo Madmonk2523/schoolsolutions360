@@ -29,3 +29,16 @@ body{font-family:Arial,Helvetica,sans-serif}h1,h2{font-weight:600;letter-spacing
 @media print{.school-visual{display:none}.steps article:before,.pencil-underline:after{animation:none!important}}
 @media(min-width:601px) and (max-width:850px){.quote-layout{display:flex;flex-direction:column}.quote-layout .form-panel{order:-1}.quote-aside{display:block}.quote-product{max-width:420px}}
 @media(max-width:600px){.quote-aside{display:block}.quote-layout .form-panel{order:-1}}
+
+/* School Solutions 360 review */
+.brand .existing-logo{width:112px!important;height:64px!important;object-fit:contain;background:#fff;border-radius:6px}
+.home-hero .hero-photo{margin:0}.home-hero .hero-photo img{display:block;width:100%;height:auto}
+.ss-proof{background:#edf4fb;padding:1.25rem 0;color:#1b3454}.ss-proof p{margin:.35rem 0;line-height:1.6}
+.ss-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 2.5rem;margin:1.6rem 0}.ss-list article{border-top:1px solid #dce5ed;padding:.85rem 0}.ss-list h3{margin:0 0 .3rem}.ss-list p{margin:0}
+.ss-quote{max-width:880px;margin:auto}.ss-quote h2{margin:1.25rem 0 .6rem}.ss-picker>label{display:grid;gap:.4rem}
+.ss-quote .upload-area{margin:1.2rem 0}.ss-quote label input,.ss-quote label select{min-width:0;max-width:100%;width:100%;box-sizing:border-box}.ss-quote label input[type=checkbox]{width:auto;margin-inline-start:.65rem}
+.catalog-group{margin:1rem 0}.catalog-group h3{margin:0 0 .45rem}.ss-kit,.catalog-subgroup,.item-detail,.grade-kit{border:1px solid #dbe4f0;border-radius:.55rem;padding:.55rem .75rem;margin:.48rem 0;background:#fff;min-width:0}.ss-kit{background:#f3f7fb}.ss-quote summary{cursor:pointer;min-height:32px;line-height:1.45;padding:.2rem 0;font-weight:650;overflow-wrap:anywhere}.item-detail p{margin:.35rem 0}.item-detail label,.grade-kit>label{display:block;margin:.45rem 0}.variant{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));align-items:end;gap:.45rem .65rem;margin:.4rem 0}.ss-quote button.text-link{cursor:pointer}.ss-quote #emailFallback{margin-top:.6rem}.ss-quote #emailFallback .button{margin:.3rem .3rem .1rem 0}.ss-quote [hidden]{display:none!important}
+@media(max-width:650px){.ss-list{grid-template-columns:1fr;gap:0}.ss-quote{padding:1rem}.brand .existing-logo{height:54px!important;width:92px!important}}
+
+@media(min-width:851px){.footer-main{grid-template-columns:1.4fr 1fr 1fr}}
+.ss-quote #emailFallback a,.ss-quote #emailFallback button{white-space:normal}

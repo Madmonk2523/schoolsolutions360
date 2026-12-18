@@ -34,40 +34,59 @@
   const form = $('#quoteForm');
   if (!form) return;
   const status = $('#formStatus'), fileInput = $('#listFile'), area = $('#upload'), submit = $('.submit-button');
-  let selectedFile = null, pending = false;
+  let selectedFile = null, manualFile = null, pending = false;
   const types = /\.(pdf|xlsx?|csv|docx?|txt|jpe?g|png)$/i;
   function selectFile(file) {
     $('.file-error').textContent = '';
-    selectedFile = null;
+    selectedFile = null; manualFile = null;
     if (file && (!types.test(file.name) || file.size > 2 * 1024 * 1024 || !file.size)) {
-      $('.file-error').textContent = 'Choose a supported, non-empty file no larger than 2 MB.';
+      manualFile=file.name;
+      $('.file-error').textContent = 'This file cannot upload here. Choose a supported non-empty file up to 2 MB, or attach it to the email below. Your quote details are kept.';
+      $('#emailFallback').hidden=false;
+      updateEmail();
       fileInput.value = '';
     } else selectedFile = file || null;
-    $('.file-details').hidden = !selectedFile;
-    $('#fileName').textContent = selectedFile ? `${selectedFile.name} (${Math.ceil(selectedFile.size / 1024)} KB)` : '';
+    $('.file-details').hidden = !selectedFile && !manualFile;
+    $('#fileName').textContent = selectedFile ? `${selectedFile.name} (${Math.ceil(selectedFile.size / 1024)} KB)` : (manualFile ? manualFile+' (attach manually)' : '');
   }
   fileInput.addEventListener('change', () => selectFile(fileInput.files[0]));
   $('#removeFile').addEventListener('click', () => { fileInput.value = ''; selectFile(null); fileInput.focus(); });
   ['dragenter', 'dragover'].forEach(name => area.addEventListener(name, e => { e.preventDefault(); area.classList.add('dragging'); }));
   ['dragleave', 'drop'].forEach(name => area.addEventListener(name, e => { e.preventDefault(); area.classList.remove('dragging'); }));
   area.addEventListener('drop', e => { fileInput.value = ''; selectFile(e.dataTransfer.files[0]); });
-  const need = new URLSearchParams(location.search).get('need');
-  if ([...form.elements.needs.options].some(o => o.value === need)) form.elements.needs.value = need;
-  const labels = { name:'Name', organization:'Organization', email:'Email', phone:'Phone', needs:'Needs', quantity:'Quantity / student count', timeline:'Timeline', notes:'Notes' };
+  const labels = {name:'Name', organization:'Organization', role:'Role', email:'Email', phone:'Phone', funding:'Funding', quantity:'Students or families', zip:'Delivery ZIP', timeline:'Needed by', ship:'Ship to', notes:'Notes'};
+  let emailText = '';
   function updateEmail() {
     const data = Object.fromEntries(Object.keys(labels).map(key => [key, form.elements[key].value.trim()]));
-    const body = Object.entries(labels).map(([key, label]) => `${label}: ${data[key]}`).join('\n') + (selectedFile ? `\n\nPlease attach: ${selectedFile.name}` : '');
-    $('#emailDraft').href = `mailto:quotes@schoolsolutions360.com?subject=${encodeURIComponent('Quote request: ' + (data.organization || 'School resources'))}&body=${encodeURIComponent(body)}`;
+    data.selections = window.ss360Selections?.() || '';
+    const details = Object.entries(labels).filter(([key])=>data[key]).map(([key, title])=>title+': '+data[key]).join('\n');
+    emailText = details + (data.selections ? '\n\nItems and kits:\n'+data.selections : '') + ((selectedFile || manualFile) ? '\n\nPlease attach: '+(selectedFile?.name||manualFile) : '');
+    const body = encodeURIComponent(emailText);
+    const prefix = 'mailto:sales@schoolsolutions360.com?subject='+encodeURIComponent('Quote request: '+(data.organization || 'School Solutions 360'));
+    $('#emailDraft').href = body.length <= 1650 ? prefix+'&body='+body : prefix+'&body='+encodeURIComponent('Please paste the complete request copied from the quote form.');
+    $('#emailDraft').textContent = body.length <= 1650 ? 'Open email with your details' : 'Open email (paste copied request)';
     return data;
   }
+  $('#copyQuote').addEventListener('click', async () => {
+    updateEmail();
+    try { await navigator.clipboard.writeText(emailText); status.textContent = 'Request copied. Paste it into your email and attach your list if needed.'; }
+    catch { status.textContent = 'Unable to copy automatically. Your details are still in the form.'; }
+  });
   form.addEventListener('input', updateEmail);
   fileInput.addEventListener('change', updateEmail);
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (pending || !form.reportValidity()) return;
+    if (pending) return;
+    const invalid = form.querySelector(':invalid');
+    if (invalid) { for(let e=invalid.parentElement;e&&e!==form;e=e.parentElement) if(e.tagName==='DETAILS') e.open=true; }
+    if (!form.reportValidity()) return;
     if ($('.file-error').textContent) { fileInput.focus(); return; }
     pending = true; submit.disabled = true; submit.textContent = 'Sending request…'; status.className = 'form-status'; status.textContent = 'Sending your request. Please keep this page open.';
     const payload = updateEmail();
+    if (!selectedFile && !payload.selections && !payload.notes) {
+      status.textContent = 'Choose an item, upload a list, or tell us what you need in Notes.';
+      pending=false; submit.disabled=false; submit.textContent='Get my quote'; return;
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
