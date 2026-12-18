@@ -1,6 +1,6 @@
 # Retained business assets
 
-The original repository logo.webp remains in the header, footer, and favicon. Do not replace it with a proposed concept without approval.
+The header, footer, and favicon use assets/ss360-logo.webp, a web conversion of the logo Abi provided with the December 10, 2026 website change report.
 
 The following existing business catalog assets were observed on https://shop.schoolsolutions360.com/ and downloaded on November 10, 2026. They are retained as the business's existing merchandising imagery, not represented as candid photographs of customers or actual supplied orders. No stock-photo substitute was introduced. Their Instagram profile was verified, but posts required sign-up/login; no Instagram images were copied. A Google business listing was found but no attributable Google photo was obtained.
 

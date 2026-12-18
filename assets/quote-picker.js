@@ -10,6 +10,8 @@
   const kitOnly = row => /^Kit items\b/i.test(row.group || '') || /build your own student supply kit/i.test(row.name);
   const backpacks = catalog.filter(row => /^Backpacks$/i.test(row.group || ''));
   const ordered = [];
+  const bulkHair=document.querySelector('#bulkHair');
+  ordered.push(()=>bulkHair?.checked?['Hair add-ons or bulk hair products (list items in Notes)']:[]);
   const cards = [];
   const sections = new Map();
   function detailsFor(row) {
@@ -61,7 +63,7 @@
       const inner=make('details');inner.className='catalog-subgroup';inner.append(make('summary',group.replace(/^Kit items\s*[–—:-]?\s*/i,'')||'Kit items'));kitOptions.append(inner);
       for(const row of kitRows.filter(r=>r.group===group)){
         const card=detailsFor(row),q=number();card.append(label('How many per kit',q));inner.append(card);
-        const options=(row.pack||'').split(/\s+or\s+/i);
+        const options=(row.pack||'').replace(/\s*\(buyer picks\)/i,'').split(/\s+or\s+/i);
         const pack=options.length>1?choice(options):null;if(pack)card.append(label('Pack size',pack));
         choices.push(()=>cleanQty(q)?[row.name+(pack?' · '+pack.value:'')+': '+cleanQty(q)+' per kit']:[]);
       }
@@ -72,6 +74,21 @@
     ordered.push(()=>use.checked?[grade+' · '+cleanQty(n)+' students',...choices.flatMap(fn=>fn()),...(bag.selectedIndex>0?['Backpack: '+bag.value]:[])]:[]);
   }
   const form=items.closest('form'), search=document.querySelector('#catalogSearch');
+
+  const review = document.querySelector('#quoteReview');
+  const output = document.querySelector('#quoteReviewLines');
+  const openCatalog = document.querySelector('[data-start=catalog]');
+  const openUpload = document.querySelector('[data-start=upload]');
+  openCatalog?.addEventListener('click', () => requestAnimationFrame(() => search.focus({preventScroll:true})));
+  openUpload?.addEventListener('click', () => requestAnimationFrame(() => document.querySelector('#listFile').focus({preventScroll:true})));
+  function renderReview(lines) {
+    if(!review || !output) return;
+    const list=make('ul');
+    lines.forEach(line=>list.append(make('li',line)));
+    if(!lines.length) list.append(make('li','No items selected. You can still upload a list or describe what you need.'));
+    output.replaceChildren(list);
+    review.querySelector('summary').textContent=lines.length?'Review selected items ('+lines.length+')':'Review selected items';
+  }
   function filter(){
     const needle=search.value.toLowerCase().trim();let count=0;
     const terms=needle.split(/\s+/).filter(Boolean);
@@ -83,8 +100,8 @@
     document.querySelector('#catalogCount').textContent=count+' catalog items'+(needle?' match.':'.');
   }
   function selected(){return ordered.flatMap(fn=>fn()).join('\n');}
-  function update(){const count=ordered.flatMap(fn=>fn()).length;document.querySelector('#quoteCount').textContent=count?count+' quote line'+(count===1?'':'s')+' added.':'';}
+  function update(){const lines=ordered.flatMap(fn=>fn());const count=lines.length;renderReview(lines);document.querySelector('#quoteCount').textContent=count?count+' quote line'+(count===1?'':'s')+' added.':'';}
   search.addEventListener('input',filter);form.addEventListener('input',update);form.addEventListener('reset',()=>setTimeout(()=>{filter();update();for(const card of document.querySelectorAll('.grade-kit')){card.querySelector('input[type=checkbox]').dispatchEvent(new Event('change'));}},0));
   window.ss360Selections=selected;
-  filter();
+  filter();update();
 })();
