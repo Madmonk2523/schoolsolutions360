@@ -79,7 +79,11 @@
   const output = document.querySelector('#quoteReviewLines');
   const openCatalog = document.querySelector('[data-start=catalog]');
   const openUpload = document.querySelector('[data-start=upload]');
-  openCatalog?.addEventListener('click', () => requestAnimationFrame(() => search.focus({preventScroll:true})));
+  const panel = document.querySelector('#picker');
+  if (panel) panel.open = location.hash === '#picker';
+  function expandCatalog() { if (panel) panel.open = true; requestAnimationFrame(() => search.focus({preventScroll:true})); }
+  openCatalog?.addEventListener('click', expandCatalog);
+  window.addEventListener('hashchange', () => { if (location.hash === '#picker') expandCatalog(); });
   openUpload?.addEventListener('click', () => requestAnimationFrame(() => document.querySelector('#listFile').focus({preventScroll:true})));
   function renderReview(lines) {
     if(!review || !output) return;

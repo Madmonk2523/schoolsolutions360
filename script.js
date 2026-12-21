@@ -48,6 +48,7 @@
     } else selectedFile = file || null;
     $('.file-details').hidden = !selectedFile && !manualFile;
     $('#fileName').textContent = selectedFile ? `${selectedFile.name} (${Math.ceil(selectedFile.size / 1024)} KB)` : (manualFile ? manualFile+' (attach manually)' : '');
+    updateEmail();
   }
   fileInput.addEventListener('change', () => selectFile(fileInput.files[0]));
   $('#removeFile').addEventListener('click', () => { fileInput.value = ''; selectFile(null); fileInput.focus(); });
