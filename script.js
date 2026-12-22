@@ -81,7 +81,7 @@
     const invalid = form.querySelector(':invalid');
     if (invalid) { for(let e=invalid.parentElement;e&&e!==form;e=e.parentElement) if(e.tagName==='DETAILS') e.open=true; }
     if (!form.reportValidity()) return;
-    if ($('.file-error').textContent) { fileInput.focus(); return; }
+    if ($('.file-error').textContent) { status.textContent = 'This file cannot upload. Nothing was sent. Use the email option below and attach the file manually.'; $('#emailFallback').hidden=false; updateEmail(); return; }
     pending = true; submit.disabled = true; submit.textContent = 'Sending request…'; status.className = 'form-status'; status.textContent = 'Sending your request. Please keep this page open.';
     const payload = updateEmail();
     if (!selectedFile && !payload.selections && !payload.notes) {

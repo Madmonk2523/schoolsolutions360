@@ -9,7 +9,7 @@
   const cleanQty = x => Number.isSafeInteger(x.valueAsNumber) && x.valueAsNumber > 0 && x.valueAsNumber <= 1000000 ? x.valueAsNumber : 0;
   const kitOnly = row => /^Kit items\b/i.test(row.group || '') || /build your own student supply kit/i.test(row.name);
   const backpacks = catalog.filter(row => /^Backpacks$/i.test(row.group || ''));
-  const ordered = [];
+  const ordered = []; const formReset=[];
   const bulkHair=document.querySelector('#bulkHair');
   ordered.push(()=>bulkHair?.checked?['Hair add-ons or bulk hair products (list items in Notes)']:[]);
   const cards = [];
@@ -26,11 +26,20 @@
     const color=row.colors.length?choice(row.colors):null;
     if(color) variant.append(label('Color',color));
     const sizes=row.sizes.length?row.sizes:[row.unit||'Quantity'];
-    const quantity=sizes.map(size=>{const q=number();variant.append(label(row.sizes.length?size:'Quantity',q));return [size,q];});
+    const quantity=sizes.map(size=>{
+      const q=number(), check=make('input');check.type='checkbox';q.disabled=true;
+      const field=make('div');field.className='selection-qty';
+      const caption=make('span',row.sizes.length?size:'Include item');
+      const include=label('',check);include.className='select-quantity';include.append(caption);
+      const count=label('Quantity',q);count.className='qty-count';
+      check.addEventListener('change',()=>{q.disabled=!check.checked;if(check.checked){if(!cleanQty(q))q.value='1';}else q.value='';update();});
+      formReset.push(()=>{q.disabled=!check.checked;});
+      field.append(include,count);variant.append(field);return [size,q,check];
+    });
     const remove=make('button','Remove row');remove.type='button';remove.className='text-link';
     remove.addEventListener('click',()=>{quantity.forEach(([,q])=>q.value='');variant.remove();update();});
     if(color)variant.append(remove);
-    list.push(()=>quantity.flatMap(([s,q])=>cleanQty(q)?[row.name+(color?' · '+color.value:'')+(row.sizes.length?' · '+s:'')+': '+cleanQty(q)]:[]));
+    list.push(()=>quantity.flatMap(([s,q,check])=>check.checked&&cleanQty(q)?[row.name+(color?' · '+color.value:'')+(row.sizes.length?' · '+s:'')+': '+cleanQty(q)]:[]));
     area.append(variant);
   }
   for (const row of catalog.filter(row=>!kitOnly(row))) {
@@ -47,7 +56,7 @@
       ordered.push(()=>selected.checked?[row.name+(q&&cleanQty(q)?' · '+row.quantityLabel+': '+cleanQty(q):'')]:[]);
     } else appendLine(ordered,row,lines);
     if(row.colors.length){const add=make('button','Add another color');add.type='button';add.className='text-link';add.addEventListener('click',()=>{appendLine(ordered,row,lines);lines.lastElementChild.querySelector('select')?.focus();});card.append(add);}
-    if(/pack of 24 as quoted/i.test(row.pack)){const q=number();card.append(label('Assorted 24-packs',q));ordered.push(()=>cleanQty(q)?[row.name+' · '+row.pack+': '+cleanQty(q)+' pack(s)']:[]);}
+    if(/pack of 24 as quoted/i.test(row.pack)){const q=number(), check=make('input');check.type='checkbox';q.disabled=true;const pick=make('div');pick.className='selection-qty';const l=label('Include assorted 24-packs',check);l.className='select-quantity';pick.append(l,label('Number of packs',q));card.append(pick);check.addEventListener('change',()=>{q.disabled=!check.checked;q.value=check.checked?'1':'';update();});formReset.push(()=>{q.disabled=!check.checked;});ordered.push(()=>check.checked&&cleanQty(q)?[row.name+' · '+row.pack+': '+cleanQty(q)+' pack(s)']:[]);}
     groups.get(row.group).append(card);
     cards.push([card,row]);
   }
@@ -105,7 +114,7 @@
   }
   function selected(){return ordered.flatMap(fn=>fn()).join('\n');}
   function update(){const lines=ordered.flatMap(fn=>fn());const count=lines.length;renderReview(lines);document.querySelector('#quoteCount').textContent=count?count+' quote line'+(count===1?'':'s')+' added.':'';}
-  search.addEventListener('input',filter);form.addEventListener('input',update);form.addEventListener('reset',()=>setTimeout(()=>{filter();update();for(const card of document.querySelectorAll('.grade-kit')){card.querySelector('input[type=checkbox]').dispatchEvent(new Event('change'));}},0));
+  search.addEventListener('input',filter);form.addEventListener('input',update);form.addEventListener('reset',()=>setTimeout(()=>{formReset.forEach(fn=>fn());filter();update();for(const card of document.querySelectorAll('.grade-kit')){card.querySelector('input[type=checkbox]').dispatchEvent(new Event('change'));}},0));
   window.ss360Selections=selected;
   filter();update();
 })();
