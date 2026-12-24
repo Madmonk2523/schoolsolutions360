@@ -62,16 +62,17 @@
     data.selections = window.ss360Selections?.() || '';
     const details = Object.entries(labels).filter(([key])=>data[key]).map(([key, title])=>title+': '+data[key]).join('\n');
     emailText = details + (data.selections ? '\n\nItems and kits:\n'+data.selections : '') + ((selectedFile || manualFile) ? '\n\nPlease attach: '+(selectedFile?.name||manualFile) : '');
+    $('#completeQuote').value = emailText;
     const body = encodeURIComponent(emailText);
     const prefix = 'mailto:sales@schoolsolutions360.com?subject='+encodeURIComponent('Quote request: '+(data.organization || 'School Solutions 360'));
-    $('#emailDraft').href = body.length <= 1650 ? prefix+'&body='+body : prefix+'&body='+encodeURIComponent('Please paste the complete request copied from the quote form.');
+    $('#emailDraft').href = body.length <= 1650 ? prefix+'&body='+body : prefix+'&body='+encodeURIComponent('Please paste the complete request displayed beneath the quote form.');
     $('#emailDraft').textContent = body.length <= 1650 ? 'Open email with your details' : 'Open email (paste copied request)';
     return data;
   }
   $('#copyQuote').addEventListener('click', async () => {
     updateEmail();
     try { await navigator.clipboard.writeText(emailText); status.textContent = 'Request copied. Paste it into your email and attach your list if needed.'; }
-    catch { status.textContent = 'Unable to copy automatically. Your details are still in the form.'; }
+    catch { status.textContent = 'Unable to copy automatically. Select the complete request below and copy it manually.'; }
   });
   form.addEventListener('input', updateEmail);
   fileInput.addEventListener('change', updateEmail);
@@ -98,7 +99,7 @@
       const response = await fetch('/api/quote', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload), signal:controller.signal});
       const result = await response.json();
       if (!response.ok || !result.accepted) throw new Error(result.code === 'NOT_CONFIGURED' ? 'NOT_CONFIGURED' : 'DELIVERY_UNCONFIRMED');
-      status.className = 'form-status success'; status.textContent = 'Your request was accepted for delivery. Our team will follow up using the contact details you provided.';
+      status.className = 'form-status success'; status.textContent = 'Your request was accepted for delivery. Quotes within 2 business days. Itemized and ready for your PO.';
       $('#emailFallback').hidden = true;
       form.reset(); selectFile(null);
     } catch (err) {
@@ -108,3 +109,4 @@
     } finally { clearTimeout(timeout); pending = false; submit.disabled = false; submit.innerHTML = 'Get my quote'; }
   });
 })();
+
